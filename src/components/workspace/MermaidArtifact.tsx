@@ -2,6 +2,12 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
+function normalizeMermaid(content: string) {
+  const trimmed = content.trim();
+  if (!trimmed.startsWith("```") || !trimmed.endsWith("```")) return trimmed;
+  return trimmed.replace(/^```[^\r\n]*\r?\n/, "").replace(/\r?\n```$/, "").trim();
+}
+
 export function MermaidArtifact({ content }: { content: string }) {
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +26,7 @@ export function MermaidArtifact({ content }: { content: string }) {
           theme: isDark ? "dark" : "default",
           securityLevel: "strict",
         });
-        const { svg: rendered } = await mermaid.render(`mermaid-${id}`, content);
+        const { svg: rendered } = await mermaid.render(`mermaid-${id}`, normalizeMermaid(content));
         if (!cancelled) {
           setSvg(rendered);
           setError(null);
@@ -48,14 +54,15 @@ export function MermaidArtifact({ content }: { content: string }) {
     <div
       ref={containerRef}
       className="p-4 flex items-center justify-center h-full overflow-auto [&_svg]:max-w-full"
-      // The rendered SVG comes from mermaid's own sanitizer (securityLevel:
-      // "strict" strips script/foreignObject tags) rather than the model's
-      // raw output, so this is markedly safer than dangerouslySetInnerHTML
-      // on arbitrary model text - but it's still HTML injection in spirit,
-      // so keep securityLevel strict if you ever touch this.
-      dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
     >
-      {!svg && <span className="text-sm text-neutral-400">Rendering diagram…</span>}
+      {svg ? (
+        <div
+          // Mermaid sanitizes its rendered SVG in strict mode.
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+      ) : (
+        <span className="text-sm text-neutral-400">Rendering diagram…</span>
+      )}
     </div>
   );
 }

@@ -39,7 +39,7 @@ export function AgentConfirmDialog() {
           </button>
           <button
             onClick={() => respond(true)}
-            className="text-sm px-3 py-1.5 rounded-md bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+            className="text-sm px-3 py-1.5 rounded-md bg-accent text-white hover:bg-accent-hover"
           >
             Approve
           </button>

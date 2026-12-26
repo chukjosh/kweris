@@ -27,6 +27,18 @@ const EXTENSION_BY_LANGUAGE: Record<string, string> = {
   ruby: "rb",
   swift: "swift",
   kotlin: "kt",
+  markdown: "md",
+  text: "txt",
+  plaintext: "txt",
+  html: "html",
+  css: "css",
+  xml: "xml",
+  svg: "svg",
+  csv: "csv",
+  toml: "toml",
+  ini: "ini",
+  dockerfile: "dockerfile",
+  makefile: "makefile",
 };
 
 export function CodeArtifact({

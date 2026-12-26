@@ -64,7 +64,7 @@ export function PdfArtifact({ content, title }: { content: string; title: string
         </button>
       </div>
       <div className="flex-1 overflow-auto">
-        <MarkdownArtifact content={content} />
+        <MarkdownArtifact content={content} downloadable={false} />
       </div>
     </div>
   );

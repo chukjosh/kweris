@@ -119,7 +119,7 @@ export function ConversationSidebar({
               onNew();
               onMobileClose();
             }}
-            className="flex items-center gap-1.5 text-sm font-medium px-2 py-1 rounded hover:bg-neutral-200 dark:hover:bg-neutral-800"
+            className="flex items-center gap-1.5 text-sm font-medium px-2 py-1 rounded hover:bg-accent-soft hover:text-accent-foreground"
           >
             <Plus size={14} /> New chat
           </button>
@@ -162,7 +162,7 @@ export function ConversationSidebar({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter conversations..."
             aria-label="Filter conversations"
-            className="w-full pl-7 pr-6 py-1 text-xs rounded bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 outline-none focus:border-neutral-400 dark:focus:border-neutral-600"
+            className="w-full pl-7 pr-6 py-1 text-xs rounded bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
           />
           {searchQuery && (
             <button
@@ -191,7 +191,7 @@ export function ConversationSidebar({
               key={c.id}
               onClick={() => editingId !== c.id && select(c.id)}
               className={`group flex items-center justify-between gap-2 px-3 py-2 mx-1 rounded-md cursor-pointer text-sm ${c.id === activeId
-                ? "bg-neutral-200 dark:bg-neutral-800"
+                ? "bg-accent-soft text-accent-foreground ring-1 ring-inset ring-accent-border"
                 : "hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
                 }`}
             >

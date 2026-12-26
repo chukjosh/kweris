@@ -1,8 +1,9 @@
 "use client";
 
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import type { ImperativePanelHandle } from "react-resizable-panels";
 import { useWorkspaceStore } from "@/store/useWorkspaceStore";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 
 // react-resizable-panels' percentage-based split works fine down to tablet
 // widths, but below that (phone-sized viewports) squeezing two panels
@@ -21,8 +22,10 @@ export function SplitLayout({
   workspace: ReactNode;
 }) {
   const isWorkspaceOpen = useWorkspaceStore((s) => s.isWorkspaceOpen);
+  const panelSplit = useWorkspaceStore((s) => s.panelSplit);
   const setPanelSplit = useWorkspaceStore((s) => s.setPanelSplit);
   const [isMobile, setIsMobile] = useState(false);
+  const workspacePanelRef = useRef<ImperativePanelHandle>(null);
 
   useEffect(() => {
     const mql = window.matchMedia(MOBILE_BREAKPOINT_QUERY);
@@ -32,12 +35,20 @@ export function SplitLayout({
     return () => mql.removeEventListener("change", update);
   }, []);
 
-  if (!isWorkspaceOpen) {
-    return <div className="h-full w-full">{chat}</div>;
-  }
+  useEffect(() => {
+    const panel = workspacePanelRef.current;
+    if (!panel) return;
+    if (isWorkspaceOpen) panel.expand();
+    else panel.collapse();
+  }, [isWorkspaceOpen, isMobile]);
 
   if (isMobile) {
-    return <div className="h-full w-full">{workspace}</div>;
+    return (
+      <div className="h-full w-full">
+        <div className={isWorkspaceOpen ? "hidden" : "h-full w-full"}>{chat}</div>
+        <div className={isWorkspaceOpen ? "h-full w-full" : "hidden"}>{workspace}</div>
+      </div>
+    );
   }
 
   return (
@@ -45,14 +56,21 @@ export function SplitLayout({
       direction="horizontal"
       className="h-full w-full"
       onLayout={(sizes: number[]) => {
-        if (sizes[1] !== undefined) setPanelSplit(sizes[1]);
+        if (sizes[1] !== undefined && sizes[1] > 0) setPanelSplit(sizes[1]);
       }}
     >
-      <Panel defaultSize={50} minSize={30}>
+      <Panel defaultSize={isWorkspaceOpen ? 100 - panelSplit : 100} minSize={30}>
         {chat}
       </Panel>
       <PanelResizeHandle className="w-1 bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-400 dark:hover:bg-neutral-600 transition-colors cursor-col-resize" />
-      <Panel defaultSize={50} minSize={30} maxSize={70}>
+      <Panel
+        ref={workspacePanelRef}
+        defaultSize={isWorkspaceOpen ? panelSplit : 0}
+        minSize={30}
+        maxSize={70}
+        collapsible
+        collapsedSize={0}
+      >
         {workspace}
       </Panel>
     </PanelGroup>

@@ -242,7 +242,7 @@ export function AgentPanel({ open, onClose }: { open: boolean; onClose: () => vo
               />
               <button
                 onClick={addDomain}
-                className="px-2.5 rounded-md bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 flex items-center gap-1 text-sm"
+                className="px-2.5 rounded-md bg-accent text-white hover:bg-accent-hover flex items-center gap-1 text-sm"
               >
                 <Plus size={14} /> Add
               </button>

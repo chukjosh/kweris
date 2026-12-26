@@ -79,13 +79,13 @@ export function WorkspacePanel({
 
   const isFrameType = useMemo(() => {
     const type = isStreamingArtifact ? streamingArtifactType : activeArtifact?.type;
-    return ["html", "react", "svg"].includes(type ?? "html");
+    return ["html", "svg"].includes(type ?? "html");
   }, [activeArtifact, isStreamingArtifact, streamingArtifactType]);
 
   function renderCommittedArtifact(artifact: Artifact) {
     switch (artifact.type) {
       case "markdown":
-        return <MarkdownArtifact content={artifact.content} />;
+        return <MarkdownArtifact content={artifact.content} title={artifact.title} />;
       case "mermaid":
         return <MermaidArtifact content={artifact.content} />;
       case "chart":
@@ -100,8 +100,9 @@ export function WorkspacePanel({
         return <PdfArtifact content={artifact.content} title={artifact.title} />;
       case "code":
         return <CodeArtifact content={artifact.content} language={artifact.language} title={artifact.title} />;
-      case "html":
       case "react":
+        return <CodeArtifact content={artifact.content} language="tsx" title={artifact.title} />;
+      case "html":
       case "svg":
         return <ArtifactFrame artifact={artifact} streamingContent="" isStreaming={false} />;
       default:
