@@ -8,7 +8,7 @@ body:
         Before requesting a feature, a quick check: does this strengthen
         the core loop (chat + artifacts + safe browser automation), or is
         it scope that LibreChat/Open WebUI already cover well? See
-        CONTRIBUTING.md's "intentionally not trying to build" section —
+        CONTRIBUTING.md's "intentionally not trying to build" section -
         we're not trying to match every feature those projects have.
   - type: textarea
     id: problem

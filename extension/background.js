@@ -6,24 +6,24 @@
 //   - BROWSER_FORM_FILL (multiple fields + optional submit + verification)
 //   - BROWSER_SCREENSHOT (visible-tab capture, for visual grounding)
 //   - BROWSER_SCROLL (scroll the page, or a specific element into view)
-//   - NATIVE_FILE_WRITE (acknowledged here, executed in-page — see extensionBridge.ts)
+//   - NATIVE_FILE_WRITE (acknowledged here, executed in-page - see extensionBridge.ts)
 //
 // Hardening added on top of the base bridge:
 //   - A domain allowlist enforced HERE, independently of the web app, so a
 //     compromised or buggy page script can't route around it. Empty allowlist
-//     means "nothing is allowed yet" — the user must opt a domain in first.
+//     means "nothing is allowed yet" - the user must opt a domain in first.
 //   - The allowlist check always runs against the REAL tab about to be
 //     acted on. For BROWSER_NAVIGATE_ACTION / BROWSER_FORM_FILL / BROWSER_
 //     SCREENSHOT / BROWSER_SCROLL, that means the active tab's actual
-//     current URL — not just a `url` field in the payload, which is
+//     current URL - not just a `url` field in the payload, which is
 //     optional (omitting it means "act on whatever's already open").
 //     Checking only the payload's `url` would let an action silently skip
 //     the allowlist whenever no `url` was given.
 //   - Every action attempt (allowed or blocked) is appended to a capped
 //     action log in chrome.storage.local, so there's a record outside the
 //     page's own Zustand state too. Screenshot image data is deliberately
-//     NOT stored in that log (see handleScreenshot) — only a note of the
-//     capture and its byte size — to avoid quietly filling up extension
+//     NOT stored in that log (see handleScreenshot) - only a note of the
+//     capture and its byte size - to avoid quietly filling up extension
 //     storage with image blobs.
 //   - ALLOWLIST_GET / ALLOWLIST_SET / ALLOWLIST_ADD / LOG_GET / LOG_CLEAR
 //     message types let the page manage both from Settings.
@@ -103,17 +103,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 /**
- * Wraps a tool call with logging, and — for BROWSER_SCRAPE only — an
+ * Wraps a tool call with logging, and - for BROWSER_SCRAPE only - an
  * upfront allowlist check against the URL it's about to open in a fresh
  * tab. BROWSER_NAVIGATE_ACTION, BROWSER_FORM_FILL, BROWSER_SCREENSHOT, and
  * BROWSER_SCROLL check the allowlist themselves, from inside the handler,
- * against the real tab they end up acting on (see assertTabAllowed) —
+ * against the real tab they end up acting on (see assertTabAllowed) -
  * that's the only point where "the tab we're about to act on" is actually
  * known for sure.
  *
  * `options.redactResultFromLog` replaces the result with a placeholder
  * before writing the log entry (used for BROWSER_SCREENSHOT, whose result
- * is a multi-hundred-KB image data URL — logging it in full would quickly
+ * is a multi-hundred-KB image data URL - logging it in full would quickly
  * fill up chrome.storage.local's quota). The full result is still
  * returned to the caller normally; only the persisted log entry is
  * affected.
@@ -255,7 +255,7 @@ async function handleScrape(payload) {
  *
  * Returned result shape:
  *   { found: boolean, verification: { found, matched, text } | null }
- * `verification` is null if no verifySelector was given — there's no
+ * `verification` is null if no verifySelector was given - there's no
  * feedback signal to report in that case, not a false "it worked".
  */
 async function handleNavigateAction(payload) {
@@ -273,7 +273,7 @@ async function handleNavigateAction(payload) {
   }
 
   // Checked here, against the tab's real current URL, whether or not `url`
-  // was given — see the comment on guardedRun for why.
+  // was given - see the comment on guardedRun for why.
   await assertTabAllowed(activeTab.id);
 
   const [{ result }] = await chrome.scripting.executeScript({
@@ -294,7 +294,7 @@ async function handleNavigateAction(payload) {
       let verification = null;
       if (verifySel) {
         // Give the page a moment to react (an AJAX submit, a validation
-        // message appearing, a client-side redirect) before checking —
+        // message appearing, a client-side redirect) before checking -
         // checking immediately would usually just see the pre-action DOM.
         await new Promise((r) => setTimeout(r, 800));
         const verifyEl = document.querySelector(verifySel);
@@ -408,7 +408,7 @@ function waitForTabComplete(tabId) {
 
 /**
  * Captures a screenshot of the currently visible viewport of the active
- * tab (not the whole page — just what's on screen, same as any normal
+ * tab (not the whole page - just what's on screen, same as any normal
  * screenshot tool). Gives the model actual visual grounding on a page it
  * otherwise only sees as scraped text, and lets the confirmation dialog
  * show the human what the tab actually looks like before approving a
@@ -418,7 +418,7 @@ function waitForTabComplete(tabId) {
  *
  * Returned result shape: { dataUrl: string, width: number, height: number }
  * `dataUrl` is a base64 PNG data URL (chrome.tabs.captureVisibleTab's
- * native format) — the caller decides what to do with it (e.g. attach it
+ * native format) - the caller decides what to do with it (e.g. attach it
  * to the next model request as an image content part).
  */
 async function handleScreenshot(payload) {
@@ -445,7 +445,7 @@ async function handleScreenshot(payload) {
 }
 
 /**
- * Scrolls the active tab — either by a relative amount/direction, or by
+ * Scrolls the active tab - either by a relative amount/direction, or by
  * bringing a specific element into view. Needed for pages that lazy-load
  * content on scroll (infinite feeds, "load more" patterns), which
  * BROWSER_SCRAPE alone can't reach since it only sees what's rendered on
@@ -453,7 +453,7 @@ async function handleScreenshot(payload) {
  *
  * payload: {
  *   url?: string,
- *   toSelector?: string,               // scroll this element into view — takes priority over direction/amount
+ *   toSelector?: string,               // scroll this element into view - takes priority over direction/amount
  *   direction?: "up" | "down",         // default "down"
  *   amount?: "page" | number           // "page" = one viewport height, or a pixel count; default "page"
  * }

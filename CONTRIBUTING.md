@@ -1,6 +1,6 @@
 # Contributing to Kweris
 
-Thanks for taking a look. Kweris is deliberately small in scope — the goal
+Thanks for taking a look. Kweris is deliberately small in scope - the goal
 is to be excellent at one thing (chat + artifacts + safe browser
 automation) rather than to match every feature in LibreChat or Open WebUI.
 Keep that in mind when proposing additions: the bar for a new feature is
@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-That's it — no native build step (the SQLite layer uses Node's built-in
+That's it - no native build step (the SQLite layer uses Node's built-in
 `node:sqlite`, not a compiled native module), no separate database service
 to start, no Docker required for local dev.
 
@@ -27,9 +27,9 @@ extension in `chrome://extensions` (Developer Mode → Load unpacked).
 
 ## Before you open a PR
 
-- `npx tsc --noEmit` — must pass with no errors
-- `npm run build` — must complete cleanly
-- `npm run lint` — fix anything it flags
+- `npx tsc --noEmit` - must pass with no errors
+- `npm run build` - must complete cleanly
+- `npm run lint` - fix anything it flags
 
 CI runs all three on every PR; a red check means it won't get reviewed
 until it's green.
@@ -37,29 +37,29 @@ until it's green.
 ## Code style
 
 - TypeScript everywhere in `src/`; the extension is plain JS (no build
-  step, keep it that way — it needs to load unpacked with zero tooling).
+  step, keep it that way - it needs to load unpacked with zero tooling).
 - Keep components small and colocated by feature
   (`components/chat`, `components/workspace`, `components/agent`).
-- Comments should explain *why*, not *what* — especially around the
+- Comments should explain *why*, not *what* - especially around the
   agent-safety code (confirmation gating, allowlist enforcement, the
   cycle cap) and the streaming artifact parser, where the reasoning isn't
   obvious from the code alone.
 
 ## Areas we especially welcome help with
 
-- **Agent safety UX** — clearer confirmation dialogs, better allowlist
+- **Agent safety UX** - clearer confirmation dialogs, better allowlist
   management, smarter failure messages when a domain is blocked.
-- **Artifact types** — more renderers (currently html/react/svg/markdown/
+- **Artifact types** - more renderers (currently html/react/svg/markdown/
   mermaid/chart), better error states.
-- **Provider coverage** — new entries in `src/lib/providers.ts` plus the
+- **Provider coverage** - new entries in `src/lib/providers.ts` plus the
   matching case in `/api/chat/route.ts`.
-- **Skills/tools** — the registry (`skills` table, `/api/skills`) exists;
+- **Skills/tools** - the registry (`skills` table, `/api/skills`) exists;
   richer skill definitions (tool bindings, not just prompt fragments) are
   open territory.
 
 ## Areas we're intentionally *not* trying to build
 
-Please check before spending time on a large PR in these areas — they're
+Please check before spending time on a large PR in these areas - they're
 out of scope by design (see the README for why):
 
 - Multi-user auth, SSO, roles/permissions
@@ -79,5 +79,5 @@ Use the issue templates. For anything security-related, see
 
 - Small, focused PRs review faster than large ones.
 - Reference the issue you're addressing if there is one.
-- Describe *why* the change is needed, not just what changed — the diff
+- Describe *why* the change is needed, not just what changed - the diff
   already shows what changed.
