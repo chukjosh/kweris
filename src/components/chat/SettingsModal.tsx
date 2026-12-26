@@ -70,7 +70,7 @@ export function SettingsModal({
           <select
             value={provider}
             onChange={(e) => setProvider(e.target.value as Provider)}
-            className="w-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-md px-2 py-1.5 text-sm"
+            className="w-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-md px-2 py-1.5 text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
           >
             {PROVIDER_LIST.map((p) => (
               <option key={p.id} value={p.id}>
@@ -86,7 +86,7 @@ export function SettingsModal({
             value={model}
             onChange={(e) => setModel(e.target.value)}
             placeholder={def.defaultModel}
-            className="w-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-md px-2 py-1.5 text-sm"
+            className="w-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-md px-2 py-1.5 text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
           />
           <p className="text-[11px] text-neutral-400">{def.modelHint}</p>
         </div>
@@ -98,7 +98,7 @@ export function SettingsModal({
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
               placeholder={def.defaultBaseUrl}
-              className="w-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-md px-2 py-1.5 text-sm"
+              className="w-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-md px-2 py-1.5 text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
             />
             <p className="text-[11px] text-neutral-400">
               Point this at your local Ollama daemon, or a remote OpenAI-compatible
@@ -117,7 +117,7 @@ export function SettingsModal({
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder={def.keyPlaceholder}
-              className="w-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-md pl-2 pr-8 py-1.5 text-sm"
+              className="w-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-md pl-2 pr-8 py-1.5 text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
             />
             <button
               type="button"
@@ -137,7 +137,7 @@ export function SettingsModal({
           </button>
           <button
             onClick={() => onSave({ provider, apiKey, model: model || def.defaultModel, baseUrl })}
-            className="text-sm px-3 py-1.5 rounded-md bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+            className="text-sm px-3 py-1.5 rounded-md bg-accent text-white hover:bg-accent-hover"
           >
             Save
           </button>

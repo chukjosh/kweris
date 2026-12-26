@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useDeferredValue } from "react";
 import { Artifact } from "@/store/useWorkspaceStore";
+import { ArtifactDownloadButton } from "./ArtifactDownloadButton";
 
 // NOTE on the CDN injection below: loading Tailwind's Play CDN from a
 // third-party script tag is convenient for zero-build previews of
@@ -36,9 +37,15 @@ export function ArtifactFrame({ artifact, streamingContent, isStreaming, streami
 
   useEffect(() => {
     const t = setTimeout(() => {
-      if (type === "markdown" || type === "code" || type === "mermaid" || type === "chart") {
+      if (
+        type === "markdown" ||
+        type === "code" ||
+        type === "react" ||
+        type === "mermaid" ||
+        type === "chart"
+      ) {
         // These render via dedicated components elsewhere; this frame is for
-        // html/react/svg previews only. Guard just in case.
+        // html/svg previews only. Guard just in case.
         setSrcDoc("");
         return;
       }
@@ -47,13 +54,33 @@ export function ArtifactFrame({ artifact, streamingContent, isStreaming, streami
     return () => clearTimeout(t);
   }, [deferredRaw, type]);
 
+  const file = !isStreaming && artifact
+    ? artifact.type === "svg"
+      ? { extension: "svg", mimeType: "image/svg+xml" }
+      : artifact.type === "html"
+        ? { extension: "html", mimeType: "text/html" }
+        : null
+    : null;
+
   return (
-    <iframe
-      ref={iframeRef}
-      title="artifact-preview"
-      sandbox="allow-scripts allow-downloads allow-modals allow-popups"
-      srcDoc={srcDoc}
-      className="w-full h-full bg-white border-0"
-    />
+    <div className="h-full flex flex-col">
+      {file && artifact && (
+        <div className="flex justify-end px-3 py-1.5 border-b border-neutral-200 dark:border-neutral-800">
+          <ArtifactDownloadButton
+            content={artifact.content}
+            title={artifact.title}
+            extension={file.extension}
+            mimeType={file.mimeType}
+          />
+        </div>
+      )}
+      <iframe
+        ref={iframeRef}
+        title="artifact-preview"
+        sandbox="allow-scripts allow-downloads allow-modals allow-popups"
+        srcDoc={srcDoc}
+        className="w-full flex-1 min-h-0 bg-white border-0"
+      />
+    </div>
   );
 }

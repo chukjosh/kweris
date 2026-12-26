@@ -35,6 +35,7 @@ interface WorkspaceState {
   // Layout
   panelSplit: number; // 0-100, right panel width %
   isWorkspaceOpen: boolean;
+  workspaceCloseVersion: number;
   openWorkspace: () => void;
   closeWorkspace: () => void;
   setPanelSplit: (pct: number) => void;
@@ -61,9 +62,9 @@ interface WorkspaceState {
   goForwardArtifact: () => void;
   /** Replaces artifactHistory wholesale - used when switching conversations,
    *  to load persisted artifacts back in (or clear the panel for a fresh
-   *  chat). Opens the workspace panel automatically if there's anything to
-   *  show, closes it otherwise. */
-  loadArtifactHistory: (artifacts: Artifact[]) => void;
+   *  chat). Opens the workspace when artifacts are present unless the user
+   *  closed it while the history was loading. */
+  loadArtifactHistory: (artifacts: Artifact[], closeVersion?: number) => void;
 
   // Provider keys (client-side only, never persisted server-side - see
   // /api/chat's pass-through comment for the exact flow)
@@ -83,8 +84,13 @@ const MAX_AGENT_CYCLES = 10;
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   panelSplit: 50,
   isWorkspaceOpen: false,
+  workspaceCloseVersion: 0,
   openWorkspace: () => set({ isWorkspaceOpen: true }),
-  closeWorkspace: () => set({ isWorkspaceOpen: false }),
+  closeWorkspace: () =>
+    set((s) => ({
+      isWorkspaceOpen: false,
+      workspaceCloseVersion: s.workspaceCloseVersion + 1,
+    })),
   setPanelSplit: (pct) => set({ panelSplit: Math.min(70, Math.max(30, pct)) }),
 
   artifactHistory: [],
@@ -139,17 +145,20 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     set((s) => ({
       activeArtifactIndex: Math.min(s.artifactHistory.length - 1, s.activeArtifactIndex + 1),
     })),
-  loadArtifactHistory: (artifacts) =>
-    set({
+  loadArtifactHistory: (artifacts, closeVersion) =>
+    set((s) => ({
       artifactHistory: artifacts,
       activeArtifactIndex: artifacts.length - 1,
-      isWorkspaceOpen: artifacts.length > 0,
+      isWorkspaceOpen:
+        closeVersion === undefined || closeVersion === s.workspaceCloseVersion
+          ? artifacts.length > 0
+          : s.isWorkspaceOpen,
       isStreamingArtifact: false,
       streamingArtifactType: null,
       streamInterrupted: false,
       pendingArtifactMeta: null,
       activeArtifactContent: "",
-    }),
+    })),
 
   apiKeys: {},
   setApiKey: (provider, key) =>

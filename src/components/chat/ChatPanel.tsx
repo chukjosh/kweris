@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import kwerisIcon from "../../app/icon.png";
 import { useWorkspaceStore, type ArtifactType } from "@/store/useWorkspaceStore";
 import { ArtifactStreamParser } from "@/lib/artifactParser";
 import { NdjsonStreamParser, type ToolCallEvent } from "@/lib/ndjsonStreamParser";
@@ -60,12 +62,44 @@ function describeAutoTool(name: string): string {
 }
 
 function MessageContent({ content }: { content: string }) {
-  const parts = content.split(/(^🔧[^\n]*$)/gm);
+  const cleaned = content
+    .replace(/<artifact\b[^>]*title="([^"]*)"[^>]*>[\s\S]*?<\/artifact>/gi, "\n\n[[ARTIFACT:$1]]\n\n")
+    .replace(/<artifact\b[^>]*>[\s\S]*?<\/artifact>/gi, "\n\n[[ARTIFACT:Artifact]]\n\n")
+    .replace(/<artifact\b[^>]*title="([^"]*)"[^>]*>[\s\S]*$/gi, "\n\n[[ARTIFACT:$1 (generating...)]]\n\n")
+    .replace(/<artifact\b[^>]*>[\s\S]*$/gi, "\n\n[[ARTIFACT:Generating artifact...]]\n\n");
+  const parts = cleaned.split(/(^🔧[^\n]*$|\[\[ARTIFACT:[^\]]+\]\])/gm);
   return (
     <>
       {parts.map((part, idx) => {
         const trimmed = part.trim();
         if (!trimmed) return null;
+        const artMatch = trimmed.match(/^\[\[ARTIFACT:([^\]]+)\]\]$/);
+        if (artMatch) {
+          const title = artMatch[1];
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                useWorkspaceStore.getState().openWorkspace();
+              }}
+              className="my-2 w-full text-left flex items-center gap-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3.5 py-2.5 shadow-sm hover:border-neutral-400 dark:hover:border-neutral-500 transition-colors"
+            >
+              <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0">
+                <FileText size={16} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate">
+                  {title}
+                </div>
+                <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                  Click to open in Workspace
+                </div>
+              </div>
+              <ChevronRight size={14} className="text-neutral-400 shrink-0" />
+            </button>
+          );
+        }
         if (trimmed.startsWith("🔧")) {
           const label = trimmed.replace(/^🔧\s*/, "").replace(/_/g, "");
           return (
@@ -188,24 +222,45 @@ export function ChatPanel({
       loadArtifactHistory([]);
       return;
     }
+    const closeVersion = useWorkspaceStore.getState().workspaceCloseVersion;
+    let isCurrent = true;
     getConversation(conversationId).then((data) => {
-      if (!data) return;
+      if (!isCurrent || !data) return;
       setMessages(data.messages.map((m: MessageRow) => ({ role: m.role, content: m.content })));
       setForkedFrom(data.forkedFrom ?? null);
-      loadArtifactHistory(
-        data.artifacts.map((a) => ({
-          // Use the stable tag id (artifactGroupId) rather than the row's
-          // own id, so it matches what a live-streamed artifact's id looks
-          // like - the row id is just this specific version's DB key.
-          id: a.artifactGroupId,
-          type: a.type as ArtifactType,
-          title: a.title,
-          content: a.content,
-          language: a.language ?? undefined,
-          createdAt: a.createdAt,
-        }))
-      );
+      const loadedArtifacts = data.artifacts.map((a) => ({
+        id: a.artifactGroupId,
+        type: a.type as ArtifactType,
+        title: a.title,
+        content: a.content,
+        language: a.language ?? undefined,
+        createdAt: a.createdAt,
+      }));
+      if (loadedArtifacts.length === 0) {
+        for (const m of data.messages) {
+          const matches = m.content.matchAll(/<artifact\b([^>]*)>([\s\S]*?)<\/artifact>/gi);
+          for (const match of matches) {
+            const attrs = match[1];
+            const type = (attrs.match(/type="([^"]*)"/i)?.[1] ?? "markdown") as ArtifactType;
+            const title = attrs.match(/title="([^"]*)"/i)?.[1] ?? "Artifact";
+            const id = attrs.match(/id="([^"]*)"/i)?.[1] ?? crypto.randomUUID();
+            const language = attrs.match(/language="([^"]*)"/i)?.[1];
+            loadedArtifacts.push({
+              id,
+              type,
+              title,
+              content: match[2].trim(),
+              language,
+              createdAt: m.createdAt,
+            });
+          }
+        }
+      }
+      loadArtifactHistory(loadedArtifacts, closeVersion);
     });
+    return () => {
+      isCurrent = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId]);
 
@@ -484,6 +539,13 @@ export function ChatPanel({
               <Menu size={18} />
             </button>
           )}
+          <Image
+            src={kwerisIcon}
+            alt=""
+            width={24}
+            height={24}
+            className="size-6 shrink-0 rounded-md"
+          />
           <span className="font-semibold text-sm truncate">Kweris</span>
           {isTemporary && (
             <span className="flex items-center gap-1 text-[11px] font-medium text-neutral-500 bg-neutral-100 dark:bg-neutral-800 rounded-full px-2 py-0.5 shrink-0">
@@ -556,7 +618,7 @@ export function ChatPanel({
             <div
               className={`w-fit max-w-[75%] sm:max-w-[70%] mx-1 rounded-2xl px-4 py-2.5 text-sm shadow-sm break-words ${
                 m.role === "user"
-                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 [&_p]:text-white dark:[&_p]:text-neutral-900 [&_a]:text-white dark:[&_a]:text-neutral-900 [&_a]:underline [&_strong]:text-white dark:[&_strong]:text-neutral-900 [&_code]:text-white dark:[&_code]:text-neutral-900"
+                  ? "bg-accent-soft text-accent-foreground border border-accent-border [&_p]:text-accent-foreground [&_a]:text-accent-foreground [&_a]:underline [&_strong]:text-accent-foreground [&_code]:text-accent-foreground"
                   : "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100 [&_a]:text-blue-600 dark:[&_a]:text-blue-400 [&_a]:underline"
               }`}
             >
@@ -706,7 +768,7 @@ export function ChatPanel({
             }
           }}
           placeholder="Message the workspace... (Shift+Enter for new line)"
-          className="flex-1 border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-xl px-3.5 py-2 text-sm leading-5 outline-none focus:ring-2 focus:ring-neutral-300 dark:focus:ring-neutral-700 resize-none max-h-40 overflow-y-auto transition-[height] duration-100"
+          className="flex-1 border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-xl px-3.5 py-2 text-sm leading-5 outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-none max-h-40 overflow-y-auto transition-[height] duration-100"
         />
         {isLoading ? (
           <button
@@ -724,7 +786,7 @@ export function ChatPanel({
         ) : (
           <button
             onClick={() => send(input)}
-            className="p-2 rounded-lg bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+            className="p-2 rounded-lg bg-accent text-white hover:bg-accent-hover"
             aria-label="Send"
             title="Send message (Enter)"
           >

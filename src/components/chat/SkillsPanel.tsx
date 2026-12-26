@@ -210,7 +210,7 @@ export function SkillsPanel({ open, onClose }: { open: boolean; onClose: () => v
                 </button>
                 <button
                   onClick={save}
-                  className="text-sm px-3 py-1.5 rounded-md bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+                  className="text-sm px-3 py-1.5 rounded-md bg-accent text-white hover:bg-accent-hover"
                 >
                   {editingId ? "Update" : "Save"}
                 </button>
