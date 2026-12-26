@@ -1,0 +1,47 @@
+# Keeps the build context small and avoids leaking local state into the
+# image. Mirrors .gitignore for the most part, plus Docker/CI-only extras.
+
+node_modules
+.next
+out
+build
+
+# local SQLite data -- never bake a database into the image; mount a
+# volume at runtime instead (see Dockerfile / docker-compose.yml)
+data
+
+# env files -- secrets never belong in the image; pass them at runtime
+# with -e / --env-file / docker-compose's env_file
+.env*
+!.env.example
+
+# version control, editor, OS noise
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+*.pem
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# project docs and CI config -- irrelevant to the running app, no reason
+# to ship them inside the image or slow down the build context upload
+README.md
+CONTRIBUTING.md
+SECURITY.md
+CODE_OF_CONDUCT.md
+LICENSE
+AGENTS.md
+CLAUDE.md
+.github
+
+# the browser extension is loaded unpacked by Chrome, never part of the
+# web app's own container image
+extension
+
+*.tsbuildinfo

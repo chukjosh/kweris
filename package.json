@@ -1,0 +1,69 @@
+{
+  "name": "kweris",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bring-your-own-key AI that chats, generates artifacts, and can act in your real browser \u2014 safely, one confirmed step at a time.",
+  "license": "GPL-3.0-only",
+  "author": {
+    "name": "Joshua Chukwurah",
+    "url": "https://github.com/chukjosh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chukjosh/kweris"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "build:extension": "node -e \"const fs=require('fs');fs.rmSync('dist/extension',{recursive:true,force:true});fs.cpSync('extension','dist/extension',{recursive:true});console.log('Built extension to dist/extension');\""
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.46",
+    "@ai-sdk/deepseek": "^3.0.37",
+    "@ai-sdk/google": "^4.0.58",
+    "@ai-sdk/mistral": "^4.0.37",
+    "@ai-sdk/openai": "^4.0.52",
+    "@openrouter/ai-sdk-provider": "^3.0.0",
+    "ai": "^7.0.86",
+    "drizzle-orm": "^0.45.2",
+    "jspdf": "^4.2.1",
+    "katex": "^0.18.5",
+    "lucide-react": "^1.38.0",
+    "mermaid": "^11.17.2",
+    "next": "16.3.3",
+    "ollama-ai-provider-v2": "^4.0.1",
+    "pptxgenjs": "^4.0.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-katex": "^3.1.0",
+    "react-markdown": "^10.1.0",
+    "react-resizable-panels": "^2.1.9",
+    "react-syntax-highlighter": "^16.1.1",
+    "recharts": "^3.10.1",
+    "remark-gfm": "^4.0.1",
+    "xlsx": "^0.18.5",
+    "zod": "^4.5.4",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/typography": "^0.5.20",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^22.20.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/react-katex": "^3.0.4",
+    "@types/react-syntax-highlighter": "^15.5.13",
+    "drizzle-kit": "^0.31.10",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.3",
+    "jsdom": "^30.1.0",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

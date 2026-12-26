@@ -1,0 +1,16 @@
+services:
+  kweris:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      # Named volume, not a bind mount -- keeps data/kweris.db persisted
+      # across `docker compose down` / image rebuilds without needing a
+      # host-side directory to already exist with the right permissions.
+      # Swap this for a bind mount (e.g. ./data:/app/data) if you want the
+      # SQLite file directly accessible on the host filesystem.
+      - kweris-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  kweris-data:

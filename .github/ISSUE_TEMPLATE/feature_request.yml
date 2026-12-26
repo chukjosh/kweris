@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an idea for Kweris
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before requesting a feature, a quick check: does this strengthen
+        the core loop (chat + artifacts + safe browser automation), or is
+        it scope that LibreChat/Open WebUI already cover well? See
+        CONTRIBUTING.md's "intentionally not trying to build" section —
+        we're not trying to match every feature those projects have.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
