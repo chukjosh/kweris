@@ -17,16 +17,38 @@ import * as schema from "./schema";
 // Node version that has it (22.5+) and expect the occasional warning on
 // stderr, which is harmless.
 const DATA_DIR = path.join(process.cwd(), "data");
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 const DB_PATH = process.env.KWERIS_DB_PATH || path.join(DATA_DIR, "kweris.db");
 
-const sqlite = new DatabaseSync(DB_PATH);
-sqlite.exec("PRAGMA journal_mode = WAL;");
-sqlite.exec("PRAGMA foreign_keys = ON;");
+let sqliteInstance: DatabaseSync | null = null;
+
+function getSqlite(): DatabaseSync {
+  if (sqliteInstance) return sqliteInstance;
+
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  const instance = new DatabaseSync(DB_PATH);
+  instance.exec("PRAGMA busy_timeout = 5000;");
+  instance.exec("PRAGMA journal_mode = WAL;");
+  instance.exec("PRAGMA foreign_keys = ON;");
+
+  runMigrations(instance);
+  try {
+    instance.exec("ALTER TABLE conversations ADD COLUMN forked_from_id TEXT;");
+  } catch {
+    // Column already exists
+  }
+  try {
+    instance.exec("ALTER TABLE conversations ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;");
+  } catch {
+    // Column already exists
+  }
+
+  sqliteInstance = instance;
+  return instance;
+}
 
 export const db = drizzle(
   async (sqlText, params, method) => {
-    const stmt = sqlite.prepare(sqlText);
+    const stmt = getSqlite().prepare(sqlText);
 
     if (method === "run") {
       stmt.run(...params);
@@ -45,18 +67,6 @@ export const db = drizzle(
   { schema }
 );
 
-runMigrations();
-try {
-  sqlite.exec("ALTER TABLE conversations ADD COLUMN forked_from_id TEXT;");
-} catch {
-  // Column already exists
-}
-try {
-  sqlite.exec("ALTER TABLE conversations ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;");
-} catch {
-  // Column already exists
-}
-
 // Real, generated Drizzle migrations (in ./drizzle, regenerate after
 // schema.ts changes with `npx drizzle-kit generate`), applied with a small
 // synchronous runner rather than Drizzle's own sqlite-proxy migrate()
@@ -69,7 +79,7 @@ try {
 // system: applied migrations are recorded in __drizzle_migrations, keyed
 // by the same journal Drizzle Kit generates, so re-running this is a no-op
 // once a migration has already been applied.
-function runMigrations() {
+function runMigrations(sqlite: DatabaseSync) {
   const migrationsDir = path.join(process.cwd(), "drizzle");
   const journalPath = path.join(migrationsDir, "meta", "_journal.json");
   if (!fs.existsSync(journalPath)) return; // no migrations generated yet
