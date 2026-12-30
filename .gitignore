@@ -49,3 +49,19 @@ CLAUDE.md
 # Extension build output
 dist/
 *.zip
+
+# ========================================
+# IDE & Editor
+# ========================================
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.sublime-project
+*.sublime-workspace
+.vim/
+
