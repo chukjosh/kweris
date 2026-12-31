@@ -237,3 +237,10 @@ table when it helps distinguish options or sources.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup and code style. The project
 is licensed under [GPLv3](./LICENSE).
+
+---
+
+<div align="center">
+  <p>⭐ Star this repo if you found it helpful!</p>
+</div>
+
